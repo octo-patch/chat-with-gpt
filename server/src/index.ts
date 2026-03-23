@@ -14,6 +14,8 @@ import HealthRequestHandler from './endpoints/health';
 import DeleteChatRequestHandler from './endpoints/delete-chat';
 import ElevenLabsTTSProxyRequestHandler from './endpoints/service-proxies/elevenlabs/text-to-speech';
 import ElevenLabsVoicesProxyRequestHandler from './endpoints/service-proxies/elevenlabs/voices';
+import MiniMaxProxyRequestHandler from './endpoints/service-proxies/minimax';
+import MiniMaxTTSProxyRequestHandler from './endpoints/service-proxies/minimax/text-to-speech';
 import OpenAIProxyRequestHandler from './endpoints/service-proxies/openai';
 import SessionRequestHandler from './endpoints/session';
 import ShareRequestHandler from './endpoints/share';
@@ -95,6 +97,11 @@ export default class ChatServer {
 
         if (config.services?.openai?.apiKey) {
             this.app.post('/chatapi/proxies/openai/v1/chat/completions', (req, res) => new OpenAIProxyRequestHandler(this, req, res));
+        }
+
+        if (config.services?.minimax?.apiKey || process.env.MINIMAX_API_KEY) {
+            this.app.post('/chatapi/proxies/minimax/v1/chat/completions', (req, res) => new MiniMaxProxyRequestHandler(this, req, res));
+            this.app.post('/chatapi/proxies/minimax/v1/t2a_v2', (req, res) => new MiniMaxTTSProxyRequestHandler(this, req, res));
         }
 
         if (config.services?.elevenlabs?.apiKey) {

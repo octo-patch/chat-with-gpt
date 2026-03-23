@@ -1,6 +1,7 @@
 import { pluginMetadata } from "../core/plugins/metadata";
 import { Option } from "../core/options/option";
 import { OptionGroup } from "../core/options/option-group";
+import { minimaxOptions } from "./minimax";
 import { openAIOptions } from "./openai";
 import { parameterOptions } from "./parameters";
 import { ttsServiceOptions } from "./tts-service";
@@ -9,6 +10,7 @@ import { whisperOptions } from "./whisper";
 
 export const globalOptions: OptionGroup[] = [
     openAIOptions,
+    minimaxOptions,
     autoScrollOptions,
     parameterOptions,
     inputOptions,

@@ -33,6 +33,17 @@ To get started with Chat with GPT, you will need to add your OpenAI API key on t
 
 Your API key is stored only on your device and is never transmitted to anyone except OpenAI. Please note that OpenAI API key usage is billed at a pay-as-you-go rate, separate from your ChatGPT subscription.
 
+### MiniMax
+
+To use MiniMax models (MiniMax-M2.7 and MiniMax-M2.7-highspeed), add your MiniMax API key in the settings screen. Select a MiniMax model from the model dropdown to start chatting.
+
+MiniMax also provides high-quality text-to-speech. Select "MiniMax Text-to-Speech" as your TTS provider in the speech settings to use it.
+
+Your API key is stored only on your device and never transmitted to anyone except MiniMax. You can get your API key at [platform.minimax.io](https://platform.minimax.io).
+
+- **API Documentation (Chat)**: https://platform.minimax.io/docs/api-reference/text-openai-api
+- **API Documentation (TTS)**: https://platform.minimax.io/docs/api-reference/speech-t2a-http
+
 ### ElevenLabs
 
 To use the realistic AI text-to-speech feature, you will need to add your ElevenLabs API key by clicking "Play" next to any message.
@@ -60,6 +71,8 @@ Create a file called `config.yaml` in your `data` folder with the following cont
 ```
 services:
   openai:
+    apiKey: (your api key)
+  minimax:
     apiKey: (your api key)
   elevenlabs:
     apiKey: (your api key)

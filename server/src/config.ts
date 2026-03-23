@@ -28,6 +28,14 @@ export interface Config {
             apiKey?: string;
             loginRequired?: boolean;
         };
+
+        minimax?: {
+            // The API key required to authenticate with the MiniMax service.
+            // When provided, signed in users will be able to access MiniMax through the server
+            // without needing their own API key.
+            apiKey?: string;
+            loginRequired?: boolean;
+        };
     };
 
     /*

@@ -10,6 +10,7 @@ import { useChat, UseChatResult } from "./chat/use-chat";
 import { TTSContextProvider } from "./tts/use-tts";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { isProxySupported } from "./chat/openai";
+import { isMiniMaxModel, isMiniMaxProxySupported } from "./chat/minimax";
 import { audioContext, resetAudioContext } from "./tts/audio-file-player";
 
 export interface Context {
@@ -77,7 +78,7 @@ export function useCreateAppContext(): Context {
 
     const onNewMessage = useCallback(async (message?: string) => {
         resetAudioContext();
-        
+
         if (isShare) {
             return false;
         }
@@ -86,16 +87,23 @@ export function useCreateAppContext(): Context {
             return false;
         }
 
-        // const openaiApiKey = store.getState().apiKeys.openAIApiKey;
-        const openaiApiKey = chatManager.options.getOption<string>('openai', 'apiKey');
+        const model = chatManager.options.getOption<string>('parameters', 'model', id);
+        const useMiniMax = isMiniMaxModel(model);
 
-        if (!openaiApiKey && !isProxySupported()) {
+        // const openaiApiKey = store.getState().apiKeys.openAIApiKey;
+        const apiKey = useMiniMax
+            ? chatManager.options.getOption<string>('minimax', 'apiKey')
+            : chatManager.options.getOption<string>('openai', 'apiKey');
+
+        const proxyAvailable = useMiniMax ? isMiniMaxProxySupported() : isProxySupported();
+
+        if (!apiKey && !proxyAvailable) {
             dispatch(openOpenAIApiKeyPanel());
             return false;
         }
 
         const parameters: Parameters = {
-            model: chatManager.options.getOption<string>('parameters', 'model', id),
+            model,
             temperature: chatManager.options.getOption<number>('parameters', 'temperature', id),
         };
 
@@ -132,7 +140,7 @@ export function useCreateAppContext(): Context {
                 content: message.trim(),
                 requestedParameters: {
                     ...parameters,
-                    apiKey: openaiApiKey,
+                    apiKey,
                 },
                 parentID: currentChat.leaf?.id,
             });
@@ -148,22 +156,28 @@ export function useCreateAppContext(): Context {
             return false;
         }
 
-        // const openaiApiKey = store.getState().apiKeys.openAIApiKey;
-        const openaiApiKey = chatManager.options.getOption<string>('openai', 'apiKey');
+        const regenModel = chatManager.options.getOption<string>('parameters', 'model', id);
+        const useRegenMiniMax = isMiniMaxModel(regenModel);
 
-        if (!openaiApiKey && !isProxySupported()) {
+        const regenApiKey = useRegenMiniMax
+            ? chatManager.options.getOption<string>('minimax', 'apiKey')
+            : chatManager.options.getOption<string>('openai', 'apiKey');
+
+        const regenProxyAvailable = useRegenMiniMax ? isMiniMaxProxySupported() : isProxySupported();
+
+        if (!regenApiKey && !regenProxyAvailable) {
             dispatch(openOpenAIApiKeyPanel());
             return false;
         }
 
         const parameters: Parameters = {
-            model: chatManager.options.getOption<string>('parameters', 'model', id),
+            model: regenModel,
             temperature: chatManager.options.getOption<number>('parameters', 'temperature', id),
         };
 
         await chatManager.regenerate(message, {
             ...parameters,
-            apiKey: openaiApiKey,
+            apiKey: regenApiKey,
         });
 
         return true;
@@ -180,16 +194,22 @@ export function useCreateAppContext(): Context {
             return false;
         }
 
-        // const openaiApiKey = store.getState().apiKeys.openAIApiKey;
-        const openaiApiKey = chatManager.options.getOption<string>('openai', 'apiKey');
+        const editModel = chatManager.options.getOption<string>('parameters', 'model', id);
+        const useEditMiniMax = isMiniMaxModel(editModel);
 
-        if (!openaiApiKey && !isProxySupported()) {
+        const editApiKey = useEditMiniMax
+            ? chatManager.options.getOption<string>('minimax', 'apiKey')
+            : chatManager.options.getOption<string>('openai', 'apiKey');
+
+        const editProxyAvailable = useEditMiniMax ? isMiniMaxProxySupported() : isProxySupported();
+
+        if (!editApiKey && !editProxyAvailable) {
             dispatch(openOpenAIApiKeyPanel());
             return false;
         }
 
         const parameters: Parameters = {
-            model: chatManager.options.getOption<string>('parameters', 'model', id),
+            model: editModel,
             temperature: chatManager.options.getOption<number>('parameters', 'temperature', id),
         };
 
@@ -199,7 +219,7 @@ export function useCreateAppContext(): Context {
                 content: content.trim(),
                 requestedParameters: {
                     ...parameters,
-                    apiKey: openaiApiKey,
+                    apiKey: editApiKey,
                 },
                 parentID: message.parentID,
             });
@@ -210,7 +230,7 @@ export function useCreateAppContext(): Context {
                 content: content.trim(),
                 requestedParameters: {
                     ...parameters,
-                    apiKey: openaiApiKey,
+                    apiKey: editApiKey,
                 },
                 parentID: message.parentID,
             });

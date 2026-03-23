@@ -62,6 +62,14 @@ export const parameterOptions: OptionGroup = {
                         label: "GPT 3.5 Turbo 16k Snapshot (June 13, 2023)",
                         value: "gpt-3.5-turbo-16k-0613",
                     },
+                    {
+                        label: "MiniMax M2.7",
+                        value: "MiniMax-M2.7",
+                    },
+                    {
+                        label: "MiniMax M2.7 Highspeed",
+                        value: "MiniMax-M2.7-highspeed",
+                    },
                 ],
             }),
         },

@@ -5,6 +5,7 @@ import { TitlePlugin } from "./titles";
 import { ContextTrimmerPlugin } from "./trimmer";
 
 import ElevenLabsPlugin from "../tts-plugins/elevenlabs";
+import MiniMaxTTSPlugin from "../tts-plugins/minimax";
 import WebSpeechPlugin from "../tts-plugins/web-speech";
 
 export const registeredPlugins: Array<typeof Plugin<any>> = [
@@ -13,4 +14,5 @@ export const registeredPlugins: Array<typeof Plugin<any>> = [
     TitlePlugin,
     WebSpeechPlugin,
     ElevenLabsPlugin,
+    MiniMaxTTSPlugin,
 ];

@@ -1,7 +1,10 @@
 import Plugin from "../core/plugins";
 import { PluginDescription } from "../core/plugins/plugin-description";
 import { OpenAIMessage, Parameters } from "../core/chat/types";
-import { maxTokensByModel } from "../core/chat/openai";
+import { maxTokensByModel as openaiMaxTokens } from "../core/chat/openai";
+import { maxTokensByModel as minimaxMaxTokens } from "../core/chat/minimax";
+
+const maxTokensByModel: Record<string, number> = { ...openaiMaxTokens, ...minimaxMaxTokens };
 import { countTokens, runChatTrimmer } from "../core/tokenizer/wrapper";
 
 export interface ContextTrimmerPluginOptions {

@@ -1,5 +1,6 @@
 import EventEmitter from "events";
-import { createChatCompletion, createStreamingChatCompletion } from "./openai";
+import { createChatCompletion as createOpenAIChatCompletion, createStreamingChatCompletion as createOpenAIStreamingChatCompletion } from "./openai";
+import { createChatCompletion as createMiniMaxChatCompletion, createStreamingChatCompletion as createMiniMaxStreamingChatCompletion, isMiniMaxModel } from "./minimax";
 import { PluginContext } from "../plugins/plugin-context";
 import { pluginRunner } from "../plugins/plugin-runner";
 import { Chat, Message, OpenAIMessage, Parameters, getOpenAIMessageFromMessage } from "./types";
@@ -39,10 +40,12 @@ export class ReplyRequest extends EventEmitter {
         },
 
         createChatCompletion: async (messages: OpenAIMessage[], _parameters: Parameters) => {
-            return await createChatCompletion(messages, {
+            const params = {
                 ..._parameters,
                 apiKey: this.requestedParameters.apiKey,
-            });
+            };
+            const createFn = isMiniMaxModel(params.model) ? createMiniMaxChatCompletion : createOpenAIChatCompletion;
+            return await createFn(messages, params);
         },
 
         setChatTitle: async (title: string) => {
@@ -74,10 +77,12 @@ export class ReplyRequest extends EventEmitter {
                 this.lastChunkReceivedAt = Date.now();
             });
 
-            const { emitter, cancel } = await createStreamingChatCompletion(this.mutatedMessages, {
+            const streamParams = {
                 ...this.mutatedParameters,
                 apiKey: this.requestedParameters.apiKey,
-            });
+            };
+            const createStreamFn = isMiniMaxModel(streamParams.model) ? createMiniMaxStreamingChatCompletion : createOpenAIStreamingChatCompletion;
+            const { emitter, cancel } = await createStreamFn(this.mutatedMessages, streamParams);
             this.cancelSSE = cancel;
 
             const eventIterator = new EventEmitterAsyncIterator<string>(emitter, ["data", "done", "error"]);
@@ -160,7 +165,8 @@ export class ReplyRequest extends EventEmitter {
         clearInterval(this.timer);
         this.cancelSSE?.();
 
-        this.content += `\n\nI'm sorry, I'm having trouble connecting to OpenAI (${error || 'no response from the API'}). Please make sure you've entered your OpenAI API key correctly and try again.`;
+        const providerName = isMiniMaxModel(this.mutatedParameters.model) ? 'MiniMax' : 'OpenAI';
+        this.content += `\n\nI'm sorry, I'm having trouble connecting to ${providerName} (${error || 'no response from the API'}). Please make sure you've entered your ${providerName} API key correctly and try again.`;
         this.content = this.content.trim();
 
         this.yChat.setMessageContent(this.replyID, this.content);
